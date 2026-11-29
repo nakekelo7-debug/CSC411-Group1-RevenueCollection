@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrated Revenue Collection · Government · EPTC · ERS</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="flag" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="brand">
+    <h1>Integrated Government Revenue Collection</h1>
+    <p>Government of Eswatini &middot; EPTC Post Offices &middot; Eswatini Revenue Service</p>
+  </div>
+  <span class="demo-tag">CSC411 academic demo &mdash; simulated payments, illustrative fees</span>
+</header>
+
+<nav class="flow" id="flow" aria-label="Process steps">
+  <div data-step="1"><b>1</b>Apply for service<small>Citizen &rarr; Ministry</small></div>
+  <div data-step="2"><b>2</b>Fee determined<small>Ministry</small></div>
+  <div data-step="3"><b>3</b>Pay at post office<small>EPTC</small></div>
+  <div data-step="4"><b>4</b>Record &amp; verify<small>ERS</small></div>
+  <div data-step="5"><b>5</b>Process application<small>Ministry</small></div>
+  <div data-step="6"><b>6</b>Reconcile &amp; report<small>ERS &rarr; Treasury</small></div>
+</nav>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="citizen" class="on">Citizen</button>
+  <button data-tab="counter">EPTC Counter</button>
+  <button data-tab="ers">ERS Revenue</button>
+  <button data-tab="ministry">Ministry</button>
+  <button data-tab="treasury">Treasury (MoF)</button>
+  <button data-tab="system">System &amp; APIs</button>
+</nav>
+
+<main>
+<!-- ============================ CITIZEN ============================ -->
+<section id="citizen" class="tab on">
+  <div class="grid2">
+    <div class="card">
+      <h2>Apply for a government service</h2>
+      <p class="muted">Steps 1&ndash;2. The ministry sets the fee and gives you a payment reference to take to the post office.</p>
+      <form id="applyForm">
+        <label>Service<select id="svc" required></select></label>
+        <div class="fee" id="feeBox"></div>
+        <label>Full name<input name="payer_name" required minlength="3" placeholder="e.g. Sipho Dlamini"></label>
+        <div class="row">
+          <label>ID / passport / company no.<input name="payer_id_number" required minlength="6" placeholder="9001015800123"></label>
+          <label>Mobile number<input name="payer_phone" required placeholder="76123456"></label>
+        </div>
+        <label>Quantity<input name="quantity" type="number" min="1" max="10" value="1"></label>
+        <button class="primary">Get payment reference</button>
+      </form>
+      <div id="applyOut"></div>
+    </div>
+    <div class="card">
+      <h2>Track an application</h2>
+      <form id="trackForm" class="inline"><input id="trackRef" placeholder="GOV-26-XXXXXX-0" required><button>Track</button></form>
+      <div id="trackOut"></div>
+      <h2 class="mt">Check a paper receipt</h2>
+      <form id="verifyForm" class="inline"><input id="verifyNo" placeholder="EPTC-MZ-2026-000001" required><button>Verify</button></form>
+      <div id="verifyOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ COUNTER ============================ -->
+<section id="counter" class="tab">
+  <div class="login" data-org="eptc" data-users="eptc.manzini,eptc.mbabane,eptc.supervisor"></div>
+  <div class="needs-login" data-org="eptc">
+    <div class="grid2">
+      <div class="card">
+        <h2>Take a payment</h2>
+        <p class="muted">Step 3. The reference is checked live with the ministry before any money is taken.</p>
+        <form id="lookupForm" class="inline"><input id="payRef" placeholder="Payment reference" required><button>Look up</button></form>
+        <div id="lookupOut"></div>
+        <form id="payForm" class="hidden">
+          <div class="methods">
+            <label><input type="radio" name="method" value="CASH" checked> Cash</label>
+            <label><input type="radio" name="method" value="CARD"> Card</label>
+            <label><input type="radio" name="method" value="MOMO"> MoMo</label>
+          </div>
+          <label class="m m-CASH">Cash tendered (E)<input name="tendered" type="number" step="0.01"></label>
+          <label class="m m-CARD hidden">Card last 4 digits (0000 = simulated decline)<input name="card_last4" maxlength="4"></label>
+          <label class="m m-MOMO hidden">MoMo number<input name="momo_number" placeholder="76xxxxxx"></label>
+          <button class="primary" id="payBtn">Confirm payment</button>
+        </form>
+        <div id="payOut"></div>
+      </div>
+      <div class="card">
+        <h2>Receipt</h2>
+        <pre id="receipt" class="receipt">No receipt yet.</pre>
+        <button id="printBtn" class="ghost">Print receipt</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Today's counter transactions <button class="ghost sm" id="txRefresh">Refresh</button></h2>
+      <div id="txOut"></div>
+    </div>
+    <div class="card supervisor-only">
+      <h2>End-of-day settlement to ERS (XML)</h2>
+      <p class="muted">The supervisor sends ERS one XML file for the day. You can edit it before sending to see ERS catch a discrepancy.</p>
+      <div class="inline"><input type="date" id="setDate"><button id="setLoad">Generate XML</button><button class="primary" id="setSend">Send to ERS</button></div>
+      <textarea id="setXml" rows="14" spellcheck="false"></textarea>
+      <div id="setOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ERS ============================ -->
+<section id="ers" class="tab">
+  <div class="login" data-org="ers" data-users="ers.officer"></div>
+  <div class="needs-login" data-org="ers">
+    <div class="card">
+      <h2>Collections (D1 Payments DB) <button class="ghost sm" id="colRefresh">Refresh</button></h2>
+      <p class="muted">Step 4. Every payment notice from EPTC is checked against the ministry and EPTC (rules V1&ndash;V5).</p>
+      <div class="inline"><select id="colStatus"><option value="">All</option><option>VERIFIED</option><option>RECONCILED</option><option>EXCEPTION</option></select></div>
+      <div id="colOut"></div>
+    </div>
+    <div class="card">
+      <h2>Settlement reconciliations (D2 Transaction Log)</h2>
+      <p class="muted">Step 6. Rules R1&ndash;R4 compare EPTC's XML file with ERS's own records.</p>
+      <div id="setList"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>SOAP interface</h2>
+        <p class="muted">Same data over SOAP 1.1. <a href="/ers/soap?wsdl" target="_blank">View WSDL</a></p>
+        <select id="soapOp"><option value="status">GetPaymentStatus</option><option value="summary">GetRevenueSummary</option></select>
+        <textarea id="soapReq" rows="12" spellcheck="false"></textarea>
+        <button id="soapSend">Send SOAP request</button>
+        <pre id="soapOut" class="code"></pre>
+      </div>
+      <div class="card">
+        <h2>Test the exception path</h2>
+        <p class="muted">Admin-only fault injection: send ERS a forged payment notice. ERS will refuse to verify it.</p>
+        <form id="faultForm">
+          <label>Reference<input id="faultRef" placeholder="any GOV reference" required></label>
+          <label>Amount (E)<input id="faultAmt" type="number" value="999"></label>
+          <button>Inject forged notice (logs in as ers.admin)</button>
+        </form>
+        <div id="faultOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MINISTRY ============================ -->
+<section id="ministry" class="tab">
+  <div class="login" data-org="gov" data-users="gov.officer"></div>
+  <div class="needs-login" data-org="gov">
+    <div class="card">
+      <h2>Applications <button class="ghost sm" id="reqRefresh">Refresh</button></h2>
+      <p class="muted">Step 5. An application can only be approved after ERS has verified the payment.</p>
+      <div class="inline"><select id="reqStatus"><option value="">All</option><option>PENDING_PAYMENT</option><option>PAID</option><option selected>PAYMENT_VERIFIED</option><option>APPROVED</option><option>COMPLETED</option><option>REJECTED</option><option>CANCELLED</option><option>EXPIRED</option></select></div>
+      <div id="reqOut"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Status summary</h2><div id="govDash"></div></div>
+      <div class="card"><h2>SMS sent to citizens (point-to-point queue)</h2><div id="smsOut"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TREASURY ============================ -->
+<section id="treasury" class="tab">
+  <div class="login" data-org="ers" data-users="mof.analyst,ers.officer"></div>
+  <div class="needs-login" data-org="ers">
+    <div class="card">
+      <h2>Revenue report</h2>
+      <p class="muted">Step 6. ERS reports collected and reconciled revenue to the Ministry of Finance.</p>
+      <div class="inline"><input type="date" id="repFrom"><input type="date" id="repTo"><button id="repRun" class="primary">Run report</button></div>
+      <div id="repOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SYSTEM ============================ -->
+<section id="system" class="tab">
+  <div class="grid2">
+    <div class="card">
+      <h2>Health</h2>
+      <div id="healthOut"></div>
+      <h2 class="mt">API documentation</h2>
+      <ul class="links">
+        <li><a href="/gov/docs" target="_blank">Government API (Swagger)</a></li>
+        <li><a href="/eptc/docs" target="_blank">EPTC API (Swagger)</a></li>
+        <li><a href="/ers/docs" target="_blank">ERS API (Swagger)</a></li>
+        <li><a href="/ers/soap?wsdl" target="_blank">ERS SOAP WSDL</a></li>
+        <li><a href="/docs" target="_blank">Gateway</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Audit trail &amp; message outbox</h2>
+      <p class="muted">Signs in as that organisation's IT administrator.</p>
+      <div class="inline"><select id="auditOrg"><option value="gov">Government</option><option value="eptc">EPTC</option><option value="ers">ERS</option></select><button id="auditLoad">Load</button><button id="retryBtn" class="ghost">Retry pending messages</button></div>
+      <div id="auditOut"></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  University of Eswatini &middot; CSC411 Integrative Programming Technologies &middot; Mini Project 2026 &middot; Demo password for every account: <code>Demo@2026</code>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Render Blueprint - free web service hosting all three organisations.
+services:
+  - type: web
+    name: csc411-revenue-collection
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # The organisations call each other over real HTTP on the same host.
+    startCommand: RCS_PEER_BASE_URL=http://127.0.0.1:$PORT uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: RCS_JWT_SECRET
+        generateValue: true
+      - key: GOV_HMAC_SECRET
+        generateValue: true
+      - key: EPTC_HMAC_SECRET
+        generateValue: true
+      - key: ERS_HMAC_SECRET
+        generateValue: true

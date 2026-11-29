@@ -1,0 +1,455 @@
+{
+  "info": {
+    "name": "CSC411 Group 1 - Integrated Revenue Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run folders in order. Set baseUrl to the live site or http://127.0.0.1:8000. Set today to YYYY-MM-DD."
+  },
+  "item": [
+    {
+      "name": "0 Logins",
+      "item": [
+        {
+          "name": "Login eptc.manzini",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/eptc/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"eptc.manzini\",\n  \"password\": \"Demo@2026\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('cashierToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login eptc.supervisor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/eptc/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"eptc.supervisor\",\n  \"password\": \"Demo@2026\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('supervisorToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login ers.officer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ers/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ers.officer\",\n  \"password\": \"Demo@2026\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('ersToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login gov.officer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/gov/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"gov.officer\",\n  \"password\": \"Demo@2026\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('govToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login mof.analyst",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ers/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"mof.analyst\",\n  \"password\": \"Demo@2026\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('mofToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1-2 Ministry: apply & fee",
+      "item": [
+        {
+          "name": "List services and fees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/gov/api/v1/services"
+          }
+        },
+        {
+          "name": "Apply (get payment reference)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/gov/api/v1/service-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_code\": \"PAS\",\n  \"payer_name\": \"Sipho Dlamini\",\n  \"payer_id_number\": \"9001015800123\",\n  \"payer_phone\": \"76123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('ref', pm.response.json().reference); pm.collectionVariables.set('amount', pm.response.json().amount);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Track (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/gov/api/v1/service-requests/{{ref}}/track"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 EPTC: pay",
+      "item": [
+        {
+          "name": "Look up reference",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/eptc/api/v1/references/{{ref}}"
+          }
+        },
+        {
+          "name": "Take payment (cash)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/eptc/api/v1/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reference\":\"{{ref}}\",\"method\":\"CASH\",\"amount\":{{amount}},\"tendered\":400}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('receipt', pm.response.json().receipt_no);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pay again -> 409 duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/eptc/api/v1/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reference\":\"{{ref}}\",\"method\":\"CASH\",\"amount\":{{amount}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify receipt (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/eptc/api/v1/receipts/{{receipt}}/verify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 ERS: verify",
+      "item": [
+        {
+          "name": "Collections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ersToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ers/api/v1/collections"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 Ministry: process",
+      "item": [
+        {
+          "name": "Verified applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{govToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/gov/api/v1/service-requests?status=PAYMENT_VERIFIED"
+          }
+        },
+        {
+          "name": "Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{govToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/gov/api/v1/service-requests/{{ref}}/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Documents checked\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 Reconcile & report",
+      "item": [
+        {
+          "name": "Settlement XML (today)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supervisorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/eptc/api/v1/settlements/{{today}}.xml"
+          }
+        },
+        {
+          "name": "Send settlement to ERS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supervisorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/eptc/api/v1/settlements/{{today}}/submit",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Revenue report (MoF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mofToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ers/api/v1/reports/revenue?from={{today}}&to={{today}}"
+          }
+        },
+        {
+          "name": "SOAP GetPaymentStatus",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml"
+              }
+            ],
+            "url": "{{baseUrl}}/ers/soap",
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:rcs=\"urn:eswatini:ers:revenue:1.0\">\n  <soap:Header><rcs:ApiKey>gov-demo-key</rcs:ApiKey></soap:Header>\n  <soap:Body><rcs:GetPaymentStatus><rcs:Reference>{{ref}}</rcs:Reference></rcs:GetPaymentStatus></soap:Body>\n</soap:Envelope>"
+            }
+          }
+        },
+        {
+          "name": "WSDL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ers/soap?wsdl"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "pm.collectionVariables.set('today', new Date(Date.now()+7200000).toISOString().slice(0,10));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "ref",
+      "value": ""
+    },
+    {
+      "key": "amount",
+      "value": ""
+    },
+    {
+      "key": "receipt",
+      "value": ""
+    }
+  ]
+}

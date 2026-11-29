@@ -1,0 +1,101 @@
+classDiagram
+  direction LR
+  class Service {
+    +code: str
+    +name: str
+    +ministry: str
+    +revenue_head: str
+    +fee: decimal
+  }
+  class ServiceRequest {
+    +reference: str
+    +payer_name: str
+    +payer_id_number: str
+    +payer_phone: str
+    +amount: decimal
+    +status: RequestStatus
+    +expires_at: datetime
+    +receipt_no: str
+    +verified_at: datetime
+    +reconciled_at: datetime
+    +approve(note)
+    +reject(note)
+    +complete()
+    +cancel()
+  }
+  class RequestRepository {
+    +get(ref) ServiceRequest
+    +must_get(ref) ServiceRequest
+    +set(ref, fields)
+  }
+  class Transaction {
+    +txn_id: str
+    +reference: str
+    +amount: decimal
+    +method: str
+    +receipt_no: str
+    +branch: str
+    +settlement_status: str
+  }
+  class Branch {
+    +code: str
+    +name: str
+    +receipt_seq: int
+  }
+  class PaymentMethod {
+    <<abstract>>
+    +code: str
+    +authorise(amount, details) dict
+  }
+  class CashPayment
+  class CardPayment
+  class MomoPayment
+  class Collection {
+    +reference: str
+    +txn_id: str
+    +receipt_no: str
+    +amount: decimal
+    +status: VERIFIED|EXCEPTION|RECONCILED
+    +checks: list
+  }
+  class Settlement {
+    +business_date: date
+    +declared_count: int
+    +declared_total: decimal
+    +status: MATCHED|DISCREPANCY
+    +discrepancies: list
+  }
+  class MessageBroker {
+    +publish(topic, payload)
+    +send_to_queue(queue, payload)
+    +retry_pending()
+  }
+  class PeerClient {
+    +caller: str
+    +target: str
+    +get(path)
+    +post(path, body)
+  }
+  class AuditLog {
+    +record(actor, action, subject)
+    +verify() dict
+  }
+  class Settings {
+    <<singleton>>
+    +jwt_secret
+    +orgs
+    +peer_mode
+  }
+  Service "1" --> "*" ServiceRequest : priced by
+  RequestRepository ..> ServiceRequest : manages
+  ServiceRequest "1" --> "0..1" Transaction : paid by
+  Branch "1" --> "*" Transaction
+  Transaction ..> PaymentMethod : authorised via
+  PaymentMethod <|-- CashPayment
+  PaymentMethod <|-- CardPayment
+  PaymentMethod <|-- MomoPayment
+  Transaction "1" --> "1" Collection : notified as
+  Settlement "1" --> "*" Collection : reconciles
+  MessageBroker ..> PeerClient : delivers through
+  PeerClient ..> Settings
+  MessageBroker --> AuditLog

@@ -1,0 +1,40 @@
+flowchart TB
+  C[Citizen]:::ext
+  M[Ministry Officer]:::ext
+  P[EPTC Cashier]:::ext
+  F[Ministry of Finance]:::ext
+  P1((1.0<br/>Apply for<br/>Government Service))
+  P2((2.0<br/>Determine<br/>Applicable Fee))
+  P3((3.0<br/>Pay through<br/>Authorised Channel))
+  P4((4.0<br/>Record and<br/>Verify Payment))
+  P5((5.0<br/>Confirm Payment and<br/>Process Application))
+  P6((6.0<br/>Reconcile Transactions<br/>and Report Revenue))
+  D0[(D0 Service Catalogue)]
+  D1[(D1 Service Requests)]
+  D2[(D2 EPTC Transactions)]
+  D3[(D3 ERS Collections)]
+  D4[(D4 Settlements / Transaction Log)]
+  C -- application details --> P1
+  P1 -- service code --> P2
+  D0 -- fee --> P2
+  P2 -- reference + fee --> D1
+  P2 -- payment reference, instructions --> C
+  C -- reference + money --> P3
+  P -- payment entry --> P3
+  P3 -- reference lookup --> D1
+  P3 -- transaction --> D2
+  P3 -- receipt --> C
+  P3 -- payment.recorded --> P4
+  P4 -- verify reference & amount --> D1
+  P4 -- verify transaction --> D2
+  P4 -- collection --> D3
+  P4 -- payment.verified --> P5
+  M -- approve / reject --> P5
+  P5 -- status update --> D1
+  P5 -- decision SMS --> C
+  D2 -- settlement XML --> P6
+  D3 -- verified collections --> P6
+  P6 -- result --> D4
+  P6 -- reconciliation.completed --> D1
+  P6 -- revenue report --> F
+  classDef ext fill:#e8f5e9,stroke:#2e7d32

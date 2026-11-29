@@ -1,0 +1,42 @@
+flowchart TB
+  subgraph Client["Presentation tier"]
+    UI[Web portal<br/>HTML/CSS/JavaScript]
+    PM[Postman / Swagger]
+    SC[SOAP client<br/>Treasury system]
+    PR[TCP receipt printer<br/>port 9100]
+  end
+  subgraph Gov["Government of Eswatini service"]
+    GA[REST API /gov/api/v1<br/>FastAPI]
+    GR[RequestRepository]
+    GD[(government.db)]
+    GA --> GR --> GD
+  end
+  subgraph Post["EPTC service"]
+    EA[REST API /eptc/api/v1]
+    ES[Payment strategies<br/>Cash · Card · MoMo]
+    EX[Settlement XML builder]
+    ED[(eptc.db)]
+    EA --> ES
+    EA --> EX
+    EA --> ED
+  end
+  subgraph Rev["ERS service"]
+    RA[REST API /ers/api/v1]
+    RS[SOAP 1.1 /ers/soap + WSDL]
+    RV[Verification V1-V5<br/>Reconciliation R1-R4]
+    RD[(ers.db)]
+    RA --> RV --> RD
+    RS --> RD
+  end
+  MB{{Message outbox<br/>pub/sub topics + P2P queue}}
+  UI -- JSON/HTTPS + JWT --> GA & EA & RA
+  PM --> GA & EA & RA
+  SC -- SOAP/XML --> RS
+  EA -- raw TCP --> PR
+  EA -- signed REST: lookup --> GA
+  RA -- signed REST: verify --> GA
+  RA -- signed REST: verify --> EA
+  EA -- signed REST: settlement XML --> RA
+  EA -.->|payment.recorded| MB
+  RA -.->|"payment.verified, reconciliation.completed"| MB
+  MB -.->|deliver| GA & RA & EA

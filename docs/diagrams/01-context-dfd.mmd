@@ -1,0 +1,14 @@
+flowchart LR
+  C[Citizen / Business]:::ext
+  M[Relevant Ministry<br/>Home Affairs, Transport,<br/>Commerce, Judiciary]:::ext
+  E[EPTC Post Office<br/>Authorised Payment Channel]:::ext
+  F[Ministry of Finance<br/>Treasury]:::ext
+  S((0<br/>Integrated Government<br/>Revenue Collection System))
+  C -- service application details --> S
+  S -- payment reference, fee, status, SMS --> C
+  M -- fee schedule, approval decision --> S
+  S -- verified payment, application data --> M
+  E -- payment details, daily settlement XML --> S
+  S -- payable amount, reconciliation result --> E
+  S -- revenue report --> F
+  classDef ext fill:#e8f5e9,stroke:#2e7d32

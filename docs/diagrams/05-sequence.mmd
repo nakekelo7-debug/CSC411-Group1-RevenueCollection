@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  actor Citizen
+  participant GOV as Government API
+  participant EPTC as EPTC API
+  participant ERS as ERS API
+  actor Officer as Ministry officer
+  actor MoF as Ministry of Finance
+  Citizen->>GOV: POST /service-requests {service, name, ID, phone}
+  GOV-->>Citizen: 201 {reference, fee, PENDING_PAYMENT} + SMS
+  Citizen->>EPTC: reference + cash/card/MoMo at counter
+  EPTC->>GOV: GET /payment-requests/{ref} (HMAC signed)
+  GOV-->>EPTC: payer, amount, PENDING_PAYMENT
+  EPTC->>EPTC: Strategy.authorise(), save txn, receipt no.
+  EPTC-->>Citizen: printed receipt
+  par publish payment.recorded
+    EPTC->>GOV: POST /events/payment-recorded
+    GOV-->>EPTC: 200 (status PAID)
+  and
+    EPTC->>ERS: POST /collections
+    ERS->>GOV: GET /payment-requests/{ref} (V1-V3)
+    ERS->>EPTC: GET /transactions/by-reference/{ref} (V4)
+    ERS->>GOV: POST /events/payment-verified
+    GOV-->>Citizen: SMS "payment verified"
+  end
+  Officer->>GOV: POST /service-requests/{ref}/approve
+  GOV-->>Citizen: SMS "approved"
+  Note over EPTC,ERS: End of business day
+  EPTC->>ERS: POST /settlements (settlement.xml)
+  ERS->>ERS: validate XSD, rules R1-R4
+  ERS->>GOV: reconciliation.completed
+  ERS->>EPTC: reconciliation.completed (SETTLED)
+  MoF->>ERS: GET /reports/revenue or SOAP GetRevenueSummary

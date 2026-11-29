@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- EPTC -> ERS daily settlement file. Strongly typed: amounts are decimals,
+     references must match the GOV-YY-XXXXXX-C pattern, method is an enumeration. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:eswatini:eptc:settlement:1.0"
+           xmlns="urn:eswatini:eptc:settlement:1.0"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="ReferenceType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="GOV-[0-9]{2}-[2-9A-HJ-NP-Z]{6}-[0-9]"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MethodType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="CASH"/>
+      <xs:enumeration value="CARD"/>
+      <xs:enumeration value="MOMO"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="MoneyType">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal">
+        <xs:attribute name="currency" type="xs:string" use="required" fixed="SZL"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:element name="Settlement">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Header">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Collector" type="xs:string" fixed="EPTC"/>
+              <xs:element name="Beneficiary" type="xs:string" fixed="ERS"/>
+              <xs:element name="TransactionCount" type="xs:nonNegativeInteger"/>
+              <xs:element name="TotalAmount" type="MoneyType"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Transactions">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Transaction" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Reference" type="ReferenceType"/>
+                    <xs:element name="ReceiptNo" type="xs:string"/>
+                    <xs:element name="Branch" type="xs:string"/>
+                    <xs:element name="Method" type="MethodType"/>
+                    <xs:element name="Amount" type="MoneyType"/>
+                    <xs:element name="PaidAt" type="xs:string"/>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+      <xs:attribute name="businessDate" type="xs:date" use="required"/>
+      <xs:attribute name="generatedAt" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

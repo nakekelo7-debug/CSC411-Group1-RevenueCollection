@@ -1,0 +1,13 @@
+flowchart LR
+  Dev[Developers<br/>VS Code + Git] -- git push --> GH[GitHub repository<br/>Actions CI: pytest]
+  GH -- auto deploy --> R
+  subgraph R["Render free web service (Python 3.12)"]
+    U[uvicorn ASGI server] --> G[/gov/] & E[/eptc/] & S[/ers/]
+    G --> D1[(government.db)]
+    E --> D2[(eptc.db)]
+    S --> D3[(ers.db)]
+  end
+  B[Browser / Postman / SOAP client] -- HTTPS --> U
+  subgraph Local["Option: docker compose"]
+    C1[government :8001] --- C2[eptc :8002] --- C3[ers :8003]
+  end

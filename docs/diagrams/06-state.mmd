@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> PENDING_PAYMENT: citizen applies (fee + reference)
+  PENDING_PAYMENT --> PAID: EPTC payment.recorded
+  PENDING_PAYMENT --> CANCELLED: ministry cancels
+  PENDING_PAYMENT --> EXPIRED: 30 days unpaid
+  PAID --> PAYMENT_VERIFIED: ERS rules V1-V5 pass
+  PAYMENT_VERIFIED --> APPROVED: officer approves
+  PAYMENT_VERIFIED --> REJECTED: officer rejects (reason)
+  APPROVED --> COMPLETED: service delivered
+  COMPLETED --> [*]
+  note right of PAYMENT_VERIFIED: reconciled_at is stamped separately\nwhen ERS reconciles the day's XML settlement

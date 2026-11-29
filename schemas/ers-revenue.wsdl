@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WSDL 1.1 description of the ERS Revenue SOAP service (document/literal). -->
+<definitions name="ErsRevenueService"
+             targetNamespace="urn:eswatini:ers:revenue:1.0"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="urn:eswatini:ers:revenue:1.0"
+             xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xs:schema targetNamespace="urn:eswatini:ers:revenue:1.0" elementFormDefault="qualified">
+      <xs:element name="ApiKey" type="xs:string"/>
+      <xs:element name="GetPaymentStatus">
+        <xs:complexType><xs:sequence>
+          <xs:element name="Reference" type="xs:string"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="GetPaymentStatusResponse">
+        <xs:complexType><xs:sequence>
+          <xs:element name="Reference" type="xs:string"/>
+          <xs:element name="Status" type="xs:string"/>
+          <xs:element name="Amount" type="xs:decimal"/>
+          <xs:element name="ReceiptNo" type="xs:string"/>
+          <xs:element name="ReconciledAt" type="xs:string"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="GetRevenueSummary">
+        <xs:complexType><xs:sequence>
+          <xs:element name="FromDate" type="xs:date"/>
+          <xs:element name="ToDate" type="xs:date"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="GetRevenueSummaryResponse">
+        <xs:complexType><xs:sequence>
+          <xs:element name="FromDate" type="xs:date"/>
+          <xs:element name="ToDate" type="xs:date"/>
+          <xs:element name="Transactions" type="xs:int"/>
+          <xs:element name="TotalCollected" type="xs:decimal"/>
+          <xs:element name="TotalReconciled" type="xs:decimal"/>
+          <xs:element name="RevenueHeads">
+            <xs:complexType><xs:sequence>
+              <xs:element name="Head" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType><xs:simpleContent><xs:extension base="xs:decimal">
+                  <xs:attribute name="name" type="xs:string"/>
+                </xs:extension></xs:simpleContent></xs:complexType>
+              </xs:element>
+            </xs:sequence></xs:complexType>
+          </xs:element>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+
+  <message name="AuthHeader"><part name="key" element="tns:ApiKey"/></message>
+  <message name="GetPaymentStatusIn"><part name="parameters" element="tns:GetPaymentStatus"/></message>
+  <message name="GetPaymentStatusOut"><part name="parameters" element="tns:GetPaymentStatusResponse"/></message>
+  <message name="GetRevenueSummaryIn"><part name="parameters" element="tns:GetRevenueSummary"/></message>
+  <message name="GetRevenueSummaryOut"><part name="parameters" element="tns:GetRevenueSummaryResponse"/></message>
+
+  <portType name="ErsRevenuePortType">
+    <operation name="GetPaymentStatus">
+      <input message="tns:GetPaymentStatusIn"/>
+      <output message="tns:GetPaymentStatusOut"/>
+    </operation>
+    <operation name="GetRevenueSummary">
+      <input message="tns:GetRevenueSummaryIn"/>
+      <output message="tns:GetRevenueSummaryOut"/>
+    </operation>
+  </portType>
+
+  <binding name="ErsRevenueBinding" type="tns:ErsRevenuePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetPaymentStatus">
+      <soap:operation soapAction="urn:eswatini:ers:revenue:1.0#GetPaymentStatus"/>
+      <input><soap:header message="tns:AuthHeader" part="key" use="literal"/><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetRevenueSummary">
+      <soap:operation soapAction="urn:eswatini:ers:revenue:1.0#GetRevenueSummary"/>
+      <input><soap:header message="tns:AuthHeader" part="key" use="literal"/><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="ErsRevenueService">
+    <documentation>ERS revenue status and summary service (academic demo)</documentation>
+    <port name="ErsRevenuePort" binding="tns:ErsRevenueBinding">
+      <soap:address location="{{ENDPOINT}}"/>
+    </port>
+  </service>
+</definitions>

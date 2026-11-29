@@ -1,0 +1,26 @@
+# Distributed mode: each organisation runs in its own container with its own database,
+# exactly as three separate organisations would. They only talk over signed REST calls.
+x-common: &common
+  build: .
+  environment: &env
+    GOV_URL: http://government:8000/gov
+    EPTC_URL: http://eptc:8000/eptc
+    ERS_URL: http://ers:8000/ers
+    RCS_PEER_BASE_URL: http://unused
+    RCS_JWT_SECRET: compose-demo-jwt-secret-0123456789abcdef
+services:
+  government:
+    <<: *common
+    environment: { <<: *env, RCS_ORGS: GOV }
+    command: sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports: ["8001:8000"]
+  eptc:
+    <<: *common
+    environment: { <<: *env, RCS_ORGS: EPTC }
+    command: sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports: ["8002:8000"]
+  ers:
+    <<: *common
+    environment: { <<: *env, RCS_ORGS: ERS }
+    command: sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports: ["8003:8000"]
